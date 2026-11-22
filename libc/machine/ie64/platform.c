@@ -2,6 +2,18 @@
 #include <intuitionengine.h>
 #include <sys/types.h>
 
+/* The exit register is in intuitionengine.h since the engine added it; keep
+ * building against an older copy of the header. */
+#ifndef IE_SYSINFO_FEATURES
+#define IE_SYSINFO_FEATURES 0x0f2410u
+#endif
+#ifndef IE_SYSINFO_EXIT
+#define IE_SYSINFO_EXIT 0x0f241cu
+#endif
+#ifndef IE_SYSINFO_FEATURE_EXIT
+#define IE_SYSINFO_FEATURE_EXIT 0x20u
+#endif
+
 #define TERM_OUT (*(volatile unsigned char *)(uintptr_t)0xF0700)
 #define TERM_STATUS (*(volatile const unsigned int *)(uintptr_t)0xF0704)
 #define TERM_IN (*(volatile const unsigned char *)(uintptr_t)0xF0708)
