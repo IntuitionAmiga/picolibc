@@ -577,8 +577,13 @@
 #define __min_size(x) (x)
 #endif
 
-/* XXX: should use `#if __STDC_VERSION__ < 199901'. */
-#if !__GNUC_PREREQ__(2, 7) && !defined(__COMPCERT__)
+/*
+ * C99 compilers provide __func__ themselves. A C99 compiler that does not
+ * define __GNUC__ (cproc, for instance) must not get the NULL fallback,
+ * which also needs <stddef.h>.
+ */
+#if !__GNUC_PREREQ__(2, 7) && !defined(__COMPCERT__) \
+    && !(defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L)
 #define __func__ NULL
 #endif
 

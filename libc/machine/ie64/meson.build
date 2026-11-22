@@ -10,6 +10,7 @@ srcs_machine = [
   'freopen.c',
   'ie64_file.c',
   'platform.c',
+  'raise.c',
   'remove.c',
   'rename.c',
   'setjmp.s',

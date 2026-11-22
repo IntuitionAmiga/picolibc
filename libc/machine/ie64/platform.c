@@ -90,10 +90,21 @@ lseek(int fd, off_t offset, int whence)
     return (off_t)-1;
 }
 
+/*
+ * The default hook passes a non-zero status to the machine through
+ * IE_SYSINFO_EXIT, so that a headless run ends with it as the process
+ * status. It writes only when the engine reports the register and only for a
+ * non-zero status: a store from any core ends the whole run, and a zero
+ * status is what halting already gives, so a worker core that exits cleanly
+ * does not end the machine. The write does not stop this core, so halt
+ * follows it. A status wider than 32 bits is truncated by the register.
+ */
 __attribute__((weak)) _Noreturn void
 __ie64_terminate(int status)
 {
-    (void)status;
+    if (status != 0
+        && (*(volatile const uint32_t *)(uintptr_t)IE_SYSINFO_FEATURES & IE_SYSINFO_FEATURE_EXIT))
+        *(volatile uint32_t *)(uintptr_t)IE_SYSINFO_EXIT = (uint32_t)status;
     __builtin_ie64_halt();
     __builtin_unreachable();
 }
