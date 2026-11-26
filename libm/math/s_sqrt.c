@@ -83,11 +83,30 @@
 
 #include "fdlibm.h"
 
+#ifdef __ie64__
+double __builtin_ie64_dsqrt(double);
+#endif
+
 #ifdef _NEED_FLOAT64
 
 __float64
 sqrt64(__float64 x)
 {
+#ifdef __ie64__
+    /* The IE64 C environment uses round-to-nearest. Keep the fdlibm
+     * domain-error path and NaN arithmetic for exceptional arguments. */
+    uint64_t bits = asuint64(x);
+    const uint64_t sign_bit = UINT64_C(0x8000000000000000);
+    const uint64_t infinity = UINT64_C(0x7ff0000000000000);
+
+    if ((bits >> 52) < 0x7ff)
+        return __builtin_ie64_dsqrt(x);
+    if (bits == sign_bit || bits == infinity)
+        return x;
+    if ((bits & ~sign_bit) > infinity)
+        return x + x;
+    return __math_invalid(x);
+#else
     __float64  z;
     __uint32_t sign = 0x80000000;
     __uint32_t r, t1, s1, ix1, q1;
@@ -189,6 +208,7 @@ sqrt64(__float64 x)
     ix0 += lsl(m, 20);
     INSERT_WORDS(z, ix0, ix1);
     return z;
+#endif
 }
 
 _MATH_ALIAS_d_d(sqrt)

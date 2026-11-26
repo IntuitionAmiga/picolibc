@@ -15,9 +15,27 @@
 
 #include "fdlibm.h"
 
+#ifdef __ie64__
+float __builtin_ie64_fsqrt(float);
+#endif
+
 float
 sqrtf(float x)
 {
+#ifdef __ie64__
+    /* Keep the same exceptional arguments on the fdlibm paths as sqrt64. */
+    uint32_t bits = asuint(x);
+    const uint32_t sign_bit = UINT32_C(0x80000000);
+    const uint32_t infinity = UINT32_C(0x7f800000);
+
+    if (bits <= infinity)
+        return __builtin_ie64_fsqrt(x);
+    if (bits == sign_bit)
+        return x;
+    if ((bits & ~sign_bit) > infinity)
+        return x + x;
+    return __math_invalidf(x);
+#else
     float      z;
     __uint32_t r, hx;
     __int32_t  ix, s, q, m, t, i;
@@ -78,6 +96,7 @@ sqrtf(float x)
     ix += lsl(m, 23);
     SET_FLOAT_WORD(z, ix);
     return z;
+#endif
 }
 
 _MATH_ALIAS_f_f(sqrt)
